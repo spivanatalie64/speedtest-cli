@@ -16,7 +16,7 @@ makedepends=(
   'python-pytest'
 )
 source=("${pkgname}-${pkgver}.tar.gz::${url}/-/archive/v${pkgver}/${pkgname}-v${pkgver}.tar.gz")
-sha512sums=('b764b81469a9eabff5c14cc83b723527bb434f774c8b7c591f75e264948305e1a1a54c4789e1723bf6fb9377ab35c4add35b7638ab70bcb1ccb125ae8bbe9de6')
+sha512sums=('abf03605dff58582c96aa7c914a966d67d3eb3d112190ac875fbf8b39517c0778815373faeca63f8958e3c3933fb58f089d2ebe9d171584dbee2733f4f3fe11d')
 
 build() {
   cd ${pkgname}-v${pkgver}
