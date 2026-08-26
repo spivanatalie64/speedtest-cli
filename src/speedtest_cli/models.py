@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlparse
 
+from .intel import RegistryInfo
+
 
 @dataclass(frozen=True, slots=True)
 class Server:
@@ -110,6 +112,10 @@ def _optional_float(value: Any) -> float | None:
 class Client:
     ip: str | None = None
     isp: str | None = None
+    lat: float | None = None
+    lon: float | None = None
+    registry: RegistryInfo | None = None
+    fcc_providers: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

@@ -14,20 +14,25 @@ DEFAULT_TIMEOUT = 10.0
 CHUNK_SIZE = 65536
 
 
-def _urlopen(url: str, timeout: float) -> Any:
-    request_obj = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "application/json, text/xml, */*",
-            "Cache-Control": "no-cache",
-        },
-    )
+def _urlopen(url: str, timeout: float, headers: dict[str, str] | None = None) -> Any:
+    base_headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json, text/xml, */*",
+        "Cache-Control": "no-cache",
+    }
+    if headers:
+        base_headers.update(headers)
+    request_obj = urllib.request.Request(url, headers=base_headers)
     return urllib.request.urlopen(request_obj, timeout=timeout)
 
 
-def fetch_json(url: str, timeout: float = DEFAULT_TIMEOUT) -> Any:
-    with _urlopen(url, timeout) as response:
+def fetch_json(
+    url: str,
+    timeout: float = DEFAULT_TIMEOUT,
+    *,
+    headers: dict[str, str] | None = None,
+) -> Any:
+    with _urlopen(url, timeout, headers) as response:
         return json.loads(response.read().decode("utf-8"))
 
 

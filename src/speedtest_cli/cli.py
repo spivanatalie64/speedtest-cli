@@ -3,9 +3,11 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from datetime import UTC, datetime
 from urllib.parse import urlparse
 
+from . import intel
 from ._version import __version__
 from .errors import SpeedtestError
 from .measure import (
@@ -107,6 +109,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-download", action="store_true", help="skip download test")
     parser.add_argument("--no-upload", action="store_true", help="skip upload test")
     parser.add_argument(
+        "--fcc-username",
+        metavar="EMAIL",
+        help="FCC Broadband Map account for provider lookups (env: SPEEDTEST_FCC_USERNAME)",
+    )
+    parser.add_argument(
+        "--fcc-api-key",
+        metavar="TOKEN",
+        help="FCC Broadband Map API token from Manage API Access (env: SPEEDTEST_FCC_API_KEY)",
+    )
+    parser.add_argument(
         "--bytes",
         action="store_true",
         help="display speeds in bytes/s instead of bits/s",
@@ -154,13 +166,34 @@ def _run(args: argparse.Namespace) -> int:
     )
 
     client: Client | None = None
-    verbose = not args.json and not args.simple
-    if verbose:
+    if not args.mini:
         client = get_client(timeout=min(args.timeout, 5.0))
-        if client is not None:
-            location = f" ({client.ip})" if client.ip else ""
-            isp = client.isp or "Unknown ISP"
-            print(f"Testing from {isp}{location}...")
+        if client is not None and client.ip:
+            registry = intel.lookup_registry(client.ip, timeout=min(args.timeout, 10.0))
+            if registry is not None:
+                client = replace(client, registry=registry)
+            creds = intel.fcc_credentials(args.fcc_username, args.fcc_api_key)
+            if creds and client.lat is not None and client.lon is not None:
+                providers = intel.lookup_fcc_providers(
+                    client.lat,
+                    client.lon,
+                    username=creds[0],
+                    api_key=creds[1],
+                    timeout=max(args.timeout, 10.0),
+                )
+                client = replace(client, fcc_providers=providers)
+
+    verbose = not args.json and not args.simple
+    if verbose and client is not None:
+        location = f" ({client.ip})" if client.ip else ""
+        isp = client.isp or "Unknown ISP"
+        print(f"Testing from {isp}{location}...")
+        if client.registry is not None:
+            info = client.registry
+            label = f"{info.org} ({info.handle})" if info.handle else info.org
+            print(f"Registry: {label}")
+        if client.fcc_providers:
+            print(f"FCC-registered providers here: {', '.join(client.fcc_providers)}")
 
     latency = test_latency(endpoint, timeout=min(args.timeout, 5.0), insecure=args.insecure)
     download = TransferResult(0, 0.0)
@@ -215,7 +248,23 @@ def _result_to_dict(result: Result) -> dict[str, object]:
     endpoint = result.endpoint
     client_payload: dict[str, object] | None = None
     if result.client is not None:
-        client_payload = {"ip": result.client.ip, "isp": result.client.isp}
+        registry = result.client.registry
+        client_payload = {
+            "ip": result.client.ip,
+            "isp": result.client.isp,
+            "lat": result.client.lat,
+            "lon": result.client.lon,
+            "registry": {
+                "org": registry.org,
+                "network": registry.network,
+                "handle": registry.handle,
+                "country": registry.country,
+                "type": registry.net_type,
+            }
+            if registry
+            else None,
+            "fcc_providers": list(result.client.fcc_providers),
+        }
     return {
         "type": "result",
         "timestamp": datetime.now(UTC).isoformat(timespec="seconds"),

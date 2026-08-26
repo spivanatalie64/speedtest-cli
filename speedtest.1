@@ -1,4 +1,4 @@
-.TH SPEEDTEST 1 "2026-08-25" "speedtest-cli 3.0.0" "User Commands"
+.TH SPEEDTEST 1 "2026-08-25" "speedtest-cli 3.1.0" "User Commands"
 .SH NAME
 speedtest \- test internet bandwidth using speedtest.net
 .SH SYNOPSIS
@@ -64,6 +64,19 @@ Print a single JSON object with ping (ms), jitter (ms), download/upload
 (bits/s), transferred byte totals, server details, and best-effort client
 information. Speeds are unrounded to two decimals and unit-normalized to
 bits per second regardless of \-\-bytes.
+.TP
+.BI \-\-fcc\-username\  EMAIL
+FCC Broadband Map account email. Together with
+.B \-\-fcc\-api\-key,
+enables lookup of broadband providers registered with the FCC at your
+geolocation (National Broadband Map Public Data API). Also configurable via
+.B SPEEDTEST_FCC_USERNAME.
+.TP
+.BI \-\-fcc\-api\-key\  TOKEN
+FCC Broadband Map API token generated under
+.I Manage API Access
+at https://broadbandmap.fcc.gov. Also configurable via
+.BR SPEEDTEST_FCC_API_KEY .
 .TP
 .B \-\-version
 Print version and exit.

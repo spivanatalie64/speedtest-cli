@@ -2,7 +2,7 @@
 # Contributor: Arch Linux contributors
 
 pkgname=speedtest-cli
-pkgver=3.0.0
+pkgver=3.1.0
 pkgrel=1
 pkgdesc='Command line interface for testing internet bandwidth using speedtest.net'
 url='https://gitlab.acreetionos.org/natalie/speedtest-cli'

@@ -59,6 +59,26 @@ Common options:
 | `--bytes` | Display bytes/s instead of bits/s |
 | `--simple` | Minimal output |
 | `--json` | Machine-readable JSON result |
+| `--fcc-username` / `--fcc-api-key` | FCC Broadband Map credentials for provider lookups |
+
+## Client identity sources
+
+The client line is assembled from three independent live databases:
+
+1. **Ookla legacy config** — IP and marketing ISP label (`Spectrum`, …).
+   Best-effort; omitted when the endpoint refuses.
+2. **RIR registry (RDAP)** — always-on lookup of your IP against the
+   authoritative address registry (`rdap.org` bootstrap). This is where the
+   legal network owner lives: an Ookla label of "Spectrum" resolves to
+   `Charter Communications Inc (NET-45-48-13-...)` at the registry layer.
+3. **FCC National Broadband Map** — opt-in list of broadband providers
+   registered at your geolocation. Requires a free FCC account token:
+   sign up at <https://broadbandmap.fcc.gov>, open *Manage API Access*, then
+   pass `--fcc-username` / `--fcc-api-key` or export
+   `SPEEDTEST_FCC_USERNAME` / `SPEEDTEST_FCC_API_KEY`.
+
+Note: `api.data.gov` is DOE/NREL's gateway and hosts no IP→ISP dataset;
+the registry system above is the canonical government-adjacent source.
 
 JSON mode always reports speeds in bits per second:
 

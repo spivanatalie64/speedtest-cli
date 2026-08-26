@@ -28,8 +28,22 @@ def get_client(timeout: float = 5.0) -> Client | None:
         root = ET.fromstring(fetch_text(CONFIG_URL, timeout))
         element = root.find("client")
         if element is not None:
-            return Client(ip=element.get("ip"), isp=element.get("isp"))
+            lat = _optional_float(element.get("lat"))
+            lon = _optional_float(element.get("lon"))
+            return Client(
+                ip=element.get("ip"),
+                isp=element.get("isp"),
+                lat=lat,
+                lon=lon,
+            )
     return None
+
+
+def _optional_float(value: str | None) -> float | None:
+    try:
+        return float(value) if value else None
+    except ValueError:
+        return None
 
 
 def select(
