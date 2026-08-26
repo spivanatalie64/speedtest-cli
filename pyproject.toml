@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "speedtest-cli"
+version = "3.0.0"
+description = "Command line interface for testing internet bandwidth using speedtest.net"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSES/Apache-2.0.txt"]
+requires-python = ">=3.12"
+authors = [{ name = "speedtest-cli contributors" }]
+keywords = ["speedtest", "bandwidth", "throughput", "network", "cli"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Networking :: Monitoring",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.9",
+    "mypy>=1.14",
+    "build>=1.2",
+]
+
+[project.scripts]
+speedtest = "speedtest_cli.cli:main"
+speedtest-cli = "speedtest_cli.cli:main"
+
+[project.urls]
+Homepage = "https://gitlab.acreetionos.org/natalie/speedtest-cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/speedtest_cli"]
+
+[tool.hatch.version]
+path = "src/speedtest_cli/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSES", "speedtest.1"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+python_version = "3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not network'"
+markers = ["network: tests that require internet access"]

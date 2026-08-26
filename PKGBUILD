@@ -1,40 +1,39 @@
-# Maintainer: Levente Polyak <anthraxx[at]archlinux[dot]org>
-# Maintainer: T.J. Townsend <blakkheim@archlinux.org>
-# Contributor: William Grieshaber <me@zee.li>
-# Contributor: Victor Aurélio <victoraur dot santos at gmail dot com>
+# Maintainer: Natalie
+# Contributor: Arch Linux contributors
 
 pkgname=speedtest-cli
-pkgver=2.1.3
-pkgrel=10
+pkgver=3.0.0
+pkgrel=1
 pkgdesc='Command line interface for testing internet bandwidth using speedtest.net'
-url='https://github.com/sivel/speedtest-cli'
+url='https://gitlab.acreetionos.org/natalie/speedtest-cli'
 arch=('any')
 license=('Apache-2.0')
 depends=('python')
-makedepends=('python-setuptools')
-source=(https://github.com/sivel/speedtest-cli/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz
-        serverlist.patch)
-sha512sums=('e2ecd9b4eea95e3641045c3da217ec5a39846b26c1f773fdd31c6ffe3cb5e35341320fc1992f865af48afd1a704c4d4224f9ec4048abb69131ee2f32385ae94c'
-            'b8026642d76494be8af608f16e6b3c8470a11309813f989cb07e71574ea2ec7a700c5f112d8dcaff284ebcd086ec93be0eacef2eaf2caaa81847662c329337ea')
-
-prepare() {
-  # FS#75206
-  # https://github.com/sivel/speedtest-cli/pull/765
-  cd ${pkgname}-${pkgver}
-  patch -Np1 -i ../serverlist.patch
-}
+makedepends=(
+  'python-build'
+  'python-installer'
+  'python-hatchling'
+  'python-pytest'
+)
+source=("${pkgname}-${pkgver}.tar.gz::${url}/-/archive/v${pkgver}/${pkgname}-v${pkgver}.tar.gz")
+sha512sums=('b764b81469a9eabff5c14cc83b723527bb434f774c8b7c591f75e264948305e1a1a54c4789e1723bf6fb9377ab35c4add35b7638ab70bcb1ccb125ae8bbe9de6')
 
 build() {
-  cd ${pkgname}-${pkgver}
-  python setup.py build
+  cd ${pkgname}-v${pkgver}
+  python -m build --wheel --no-isolation
 }
 
-package(){
-  cd ${pkgname}-${pkgver}
-  python setup.py install -O1 --root="${pkgdir}" --prefix=/usr --skip-build
-  install -Dm 644 LICENSE -t "${pkgdir}/usr/share/licenses/${pkgname}"
-  install -Dm 644 README.rst -t "${pkgdir}/usr/share/doc/${pkgname}"
-  install -Dm 644 ${pkgname}.1 -t "${pkgdir}/usr/share/man/man1"
+check() {
+  cd ${pkgname}-v${pkgver}
+  PYTHONPATH=src pytest -m 'not network'
+}
+
+package() {
+  cd ${pkgname}-v${pkgver}
+  python -m installer --destdir="${pkgdir}" dist/*.whl
+  install -Dm 644 LICENSES/Apache-2.0.txt -t "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -Dm 644 README.md -t "${pkgdir}/usr/share/doc/${pkgname}"
+  install -Dm 644 speedtest.1 -t "${pkgdir}/usr/share/man/man1"
 }
 
 # vim: ts=2 sw=2 et:

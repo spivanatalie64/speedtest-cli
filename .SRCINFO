@@ -1,15 +1,16 @@
 pkgbase = speedtest-cli
 	pkgdesc = Command line interface for testing internet bandwidth using speedtest.net
-	pkgver = 2.1.3
-	pkgrel = 10
-	url = https://github.com/sivel/speedtest-cli
+	pkgver = 3.0.0
+	pkgrel = 1
+	url = https://gitlab.acreetionos.org/natalie/speedtest-cli
 	arch = any
 	license = Apache-2.0
-	makedepends = python-setuptools
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-hatchling
+	makedepends = python-pytest
 	depends = python
-	source = https://github.com/sivel/speedtest-cli/archive/v2.1.3/speedtest-cli-2.1.3.tar.gz
-	source = serverlist.patch
-	sha512sums = e2ecd9b4eea95e3641045c3da217ec5a39846b26c1f773fdd31c6ffe3cb5e35341320fc1992f865af48afd1a704c4d4224f9ec4048abb69131ee2f32385ae94c
-	sha512sums = b8026642d76494be8af608f16e6b3c8470a11309813f989cb07e71574ea2ec7a700c5f112d8dcaff284ebcd086ec93be0eacef2eaf2caaa81847662c329337ea
+	source = speedtest-cli-3.0.0.tar.gz::https://gitlab.acreetionos.org/natalie/speedtest-cli/-/archive/v3.0.0/speedtest-cli-v3.0.0.tar.gz
+	sha512sums = b764b81469a9eabff5c14cc83b723527bb434f774c8b7c591f75e264948305e1a1a54c4789e1723bf6fb9377ab35c4add35b7638ab70bcb1ccb125ae8bbe9de6
 
 pkgname = speedtest-cli

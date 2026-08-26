@@ -1,4 +1,4 @@
 [speedtest-cli]
 source = "git"
-git = "https://github.com/sivel/speedtest-cli.git"
+git = "https://gitlab.acreetionos.org/natalie/speedtest-cli.git"
 prefix = "v"

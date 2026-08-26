@@ -3,7 +3,6 @@ version = 1
 [[annotations]]
 path = [
     "PKGBUILD",
-    "README.md",
     "keys/**",
     ".SRCINFO",
     ".nvchecker.toml",
@@ -23,7 +22,13 @@ SPDX-License-Identifier = "0BSD"
 
 [[annotations]]
 path = [
-    "serverlist.patch",
+    "src/**",
+    "tests/**",
+    "pyproject.toml",
+    "README.md",
+    "speedtest.1",
+    ".github/**",
+    ".gitlab-ci.yml",
 ]
 SPDX-FileCopyrightText = "speedtest-cli contributors"
 SPDX-License-Identifier = "Apache-2.0"

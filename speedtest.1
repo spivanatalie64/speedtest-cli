@@ -1,0 +1,92 @@
+.TH SPEEDTEST 1 "2026-08-25" "speedtest-cli 3.0.0" "User Commands"
+.SH NAME
+speedtest \- test internet bandwidth using speedtest.net
+.SH SYNOPSIS
+.B speedtest
+.RI [ options ]
+.SH DESCRIPTION
+.B speedtest
+measures internet bandwidth against speedtest.net servers. Nearby servers are
+discovered over HTTPS via the JSON API used by the speedtest.net web client
+and sorted by distance. Latency is measured with repeated HTTP round-trips to
+the selected server's
+.I latency.txt
+endpoint; download and upload run parallel, time-budgeted transfer streams.
+.PP
+Latency values are relative metrics for server selection and should not be
+compared to ICMP ping results. Reported throughput may differ from
+speedtest.net's official clients, which use proprietary socket-based tests.
+.SH OPTIONS
+.TP
+.B \-\-list
+List nearby servers (id, distance, sponsor, location) and exit.
+.TP
+.BI \-\-server\  ID
+Prefer the given server id. Repeatable; nearest match wins.
+.TP
+.BI \-\-exclude\  ID
+Exclude the given server id. Repeatable.
+.TP
+.BI \-\-mini\  URL
+Test against a dedicated mini server, e.g.
+.IR http://host:8080/speedtest/upload.php .
+.TP
+.B \-\-secure
+Use HTTPS for latency and transfer tests. Discovery is always HTTPS.
+Server test certificates may not verify on every host.
+.TP
+.B \-\-insecure
+Skip TLS certificate verification for latency and transfer tests.
+.TP
+.BI \-\-threads\  N
+Number of parallel transfer streams per direction (default: 4).
+.TP
+.BI \-\-budget\  SECONDS
+Wall-clock time budget for each direction (default: 12).
+.TP
+.BI \-\-timeout\  SECONDS
+Socket timeout for discovery and control requests (default: 10).
+.TP
+.B \-\-no\-download
+Skip the download test.
+.TP
+.B \-\-no\-upload
+Skip the upload test.
+.TP
+.B \-\-bytes
+Display rates in bytes/s instead of bits/s.
+.TP
+.B \-\-simple
+Print only Ping, Download, and Upload lines.
+.TP
+.B \-\-json
+Print a single JSON object with ping (ms), jitter (ms), download/upload
+(bits/s), transferred byte totals, server details, and best-effort client
+information. Speeds are unrounded to two decimals and unit-normalized to
+bits per second regardless of \-\-bytes.
+.TP
+.B \-\-version
+Print version and exit.
+.TP
+.B \-\-help
+Show usage summary and exit.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+A speedtest or network error occurred; a message is printed to stderr.
+.TP
+.B 130
+Interrupted by the user.
+.SH ENVIRONMENT
+Standard proxy environment variables
+.RB ( http_proxy ,
+.BR https_proxy ,
+.BR no_proxy )
+are honored for HTTPS discovery requests.
+.SH SEE ALSO
+Project page:
+.I https://github.com/sivel/speedtest-cli
+(the original, unmaintained upstream this project replaces).
